@@ -1,7 +1,17 @@
-2.0.1 (unreleased)
-==================
+2.1.0b1 (unreleased)
+====================
 
-- Nothing changed yet.
+* Added opt-in running total checkpoints (PostgreSQL only). A ``RunningTotal`` row
+  stores an account's balance per currency as of a leg id, so
+  ``Account.get_simple_balance()`` reads checkpoint + delta instead of summing every
+  leg. Off by default and free when off: set ``HORDAK_CHECKPOINT_THRESHOLD`` to
+  auto-advance checkpoints on commit, and build (``recalculate_running_totals``) or
+  verify (``--check``, ``--mail-admins``) them from cron. Adds migrations 0055
+  (``hordak_runningtotal`` table) and 0056 (``(account, -id)`` index on
+  ``hordak_leg``, built ``CONCURRENTLY`` on PostgreSQL so leg writes are not blocked
+  while it builds). Every installation gets the index; with the setting off, leg
+  creation costs no extra queries, while updating or deleting a leg costs one query
+  per affected account to drop checkpoints that may exist.
 
 
 2.0.0 (2024-11-29)
