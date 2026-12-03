@@ -1,16 +1,24 @@
 {% extends 'hordak/base.html' %}
+{% load static %}
 
 {% block page_name %}Create account{% endblock %}
 {% block page_description %}Create a new account{% endblock %}
 
 {% block content %}
-    <form action="" method="post">
-        {% csrf_token %}
-        {% include 'hordak/partials/form.html' with form=form %}
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <form action="" method="post">
+                {% csrf_token %}
+                {% include 'hordak/partials/account_form.html' %}
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Create account</button>
+                    <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
 
-        <p>
-            <input type="submit" class="btn btn-primary btn-lg pull-right" value="Create account">
-            <a href="{% url 'hordak:accounts_list' %}">Cancel</a>
-        </p>
-    </form>
+{% block extra_js %}
+    <script src="{% static 'js/account_autocomplete.js' %}" defer></script>
 {% endblock %}

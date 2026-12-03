@@ -1,11 +1,16 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
+from django.http import JsonResponse
 from django.urls.base import reverse_lazy
+from django.views import View
 from django.views.generic.detail import SingleObjectMixin
 from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic.list import ListView
 
+from hordak.defaults import RECORDS_PER_PAGE
 from hordak.forms import accounts as account_forms
 from hordak.models import Account, Leg
+from hordak.widgets import format_account_label
 
 
 class AccountListView(LoginRequiredMixin, ListView):
@@ -25,6 +30,7 @@ class AccountListView(LoginRequiredMixin, ListView):
     model = Account
     template_name = "hordak/accounts/account_list.html"
     context_object_name = "accounts"
+    paginate_by = RECORDS_PER_PAGE
 
 
 class AccountCreateView(LoginRequiredMixin, CreateView):
@@ -104,3 +110,30 @@ class AccountTransactionsView(LoginRequiredMixin, SingleObjectMixin, ListView): 
             .select_related("transaction")
         )
         return queryset
+
+
+class AccountAutocompleteView(LoginRequiredMixin, View):
+    result_limit = 20
+
+    def get(self, request, *args, **kwargs):
+        query = request.GET.get("q", "").strip()
+        results = []
+
+        if len(query) >= 2:
+            accounts = (
+                Account.objects.filter(
+                    Q(name__icontains=query) | Q(full_code__icontains=query)
+                )
+                .with_balances()
+                .order_by("name", "pk")[: self.result_limit]
+            )
+            results = [
+                {
+                    "id": str(account.pk),
+                    "uuid": str(account.uuid),
+                    "text": format_account_label(account),
+                }
+                for account in accounts
+            ]
+
+        return JsonResponse({"results": results})

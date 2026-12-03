@@ -1,14 +1,21 @@
 {% extends 'hordak/base.html' %}
 
-{% block page_name %}Import Bank Statement{% endblock %}
+{% block page_name %}Import bank statement{% endblock %}
 {% block page_description %}Upload a CSV file of your bank statement.{% endblock %}
 
 {% block content %}
-    <form action="{% url 'hordak:import_create' %}" method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {% block form_content %}
-            {% include 'hordak/partials/form.html' with form=form %}
-            <input type="submit" class="btn btn-primary btn-lg pull-right" value="Continue...">
-        {% endblock %}
-    </form>
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <form action="{% url 'hordak:import_create' %}" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% block form_content %}
+                    {% include 'hordak/partials/form.html' with form=form %}
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Continue</button>
+                        <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                {% endblock %}
+            </form>
+        </div>
+    </div>
 {% endblock %}

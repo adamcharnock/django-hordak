@@ -1,28 +1,34 @@
 {% extends 'hordak/base.html' %}
+{% load static %}
 
 {% block page_name %}Edit account{% endblock %}
-{% block page_description %}Create a new account{% endblock %}
+{% block page_description %}Update account details{% endblock %}
 
 {% block content %}
-    <form action="" method="post">
-        {% csrf_token %}
-
-        <div class="form-group">
-            <label class="control-label">Type</label>
-            <div class="form-control-static">{{ account.get__type_display }}</div>
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <form action="" method="post">
+                {% csrf_token %}
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Type</label>
+                        <div class="form-control-plaintext">{{ account.get_type_display }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Currencies</label>
+                        <div class="form-control-plaintext">{{ account.currencies|join:', ' }}</div>
+                    </div>
+                </div>
+                {% include 'hordak/partials/account_form.html' %}
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
         </div>
+    </div>
+{% endblock %}
 
-        <div class="form-group">
-            <label class="control-label">Currencies</label>
-            <div class="form-control-static">{{ account.currencies|join:', ' }}</div>
-        </div>
-
-        {% include 'hordak/partials/form.html' with form=form %}
-
-        <p>
-            <input type="submit" class="btn btn-primary btn-lg pull-right" value="Save changes">
-            <a href="{% url 'hordak:accounts_list' %}">Cancel</a>
-        </p>
-    </form>
-
+{% block extra_js %}
+    <script src="{% static 'js/account_autocomplete.js' %}" defer></script>
 {% endblock %}

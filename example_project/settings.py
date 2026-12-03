@@ -79,16 +79,10 @@ WSGI_APPLICATION = "example_project.wsgi.application"
 
 DATABASES = {
     # Configure by setting the DATABASE_URL environment variable.
-    # The default settings may work well for local development.
-    "default": dj_database_url.config()
-    or {
-        "ENGINE": "django.db.backends.postgresql_psycopg2",
-        "NAME": "postgres",
-        "HOST": "127.0.0.1",
-        "PORT": "5432",
-        "USER": "postgres",
-        "PASSWORD": "",
-    }
+    # The default settings connect to the local development database.
+    "default": dj_database_url.config(
+        default="postgresql://postgres@127.0.0.1:5432/postgres"
+    )
 }
 
 
@@ -132,3 +126,4 @@ HORDAK_DECIMAL_PLACES = 2
 HORDAK_DEFAULT_CURRENCY = "GBP"
 HORDAK_INTERNAL_CURRENCY = "EUR"
 HORDAK_CURRENCIES = ["GBP", "USD", "EUR"]
+HORDAK_RECORDS_PER_PAGE = 25

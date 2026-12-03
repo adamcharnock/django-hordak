@@ -21,3 +21,5 @@ DECIMAL_PLACES = getattr(settings, "HORDAK_DECIMAL_PLACES", 2)
 MAX_DIGITS = getattr(settings, "HORDAK_MAX_DIGITS", 20)
 
 UUID_DEFAULT = getattr(settings, "HORDAK_UUID_DEFAULT", uuid4)
+
+RECORDS_PER_PAGE = getattr(settings, "HORDAK_RECORDS_PER_PAGE", 50)

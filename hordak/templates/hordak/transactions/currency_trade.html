@@ -1,36 +1,39 @@
 {% extends 'hordak/base.html' %}
 
-{% block page_name %}Exchange Currency{% endblock %}
+{% block page_name %}Exchange currency{% endblock %}
 {% block page_description %}Represent the exchange of funds from one currency to another{% endblock %}
 
 {% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            {% block notes %}
+                <div class="alert alert-light border" role="note">
+                    <p>
+                        Currency exchanges are performed though a <em>trading account</em>. A trading account
+                        is unusual in that it must support multiple currencies, whereas most accounts only
+                        support one. The trading account has a balance in each currency it supports. If
+                        you convert these balances to the same currency you will find your profit/loss given the
+                        exchange rates used.
+                    </p>
+                    <p class="mb-0">
+                        You can <a href="{% url 'hordak:accounts_create' %}">create a trading account</a>
+                        if you have not done so already.
+                    </p>
+                </div>
+            {% endblock %}
 
-    {% block notes %}
-    <p>
-        Currency exchanges are performed though a <em>trading account</em>. A trading account
-        is unusual in that it must support multiple currencies, whereas most accounts only
-        support one. The trading account has a balance in each currency it supports. If
-        you convert these balances the same currency you will find your profit/loss given the
-        exchange rates used.
-    </p>
-
-    <p>
-        You can <a href="{% url 'hordak:accounts_create' %}">create a trading account</a>
-        if you have not done so already.
-    </p>
-    {% endblock %}
-
-    {% block form %}
-    <form action="{% url 'hordak:currency_trade' %}" method="post">
-        {% csrf_token %}
-        {% block form_content %}
-            {% include 'hordak/partials/form.html' with form=form %}
-            <p>
-                <input type="submit" value="Create Trade" class="btn btn-primary btn-lg pull-right">
-                <a href="{% url 'hordak:accounts_list' %}" class="btn btn-lg pull-right">Cancel</a>
-            </p>
-        {% endblock %}
-    </form>
-    {% endblock %}
-
+            {% block form %}
+                <form action="{% url 'hordak:currency_trade' %}" method="post">
+                    {% csrf_token %}
+                    {% block form_content %}
+                        {% include 'hordak/partials/form.html' with form=form %}
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Create trade</button>
+                            <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    {% endblock %}
+                </form>
+            {% endblock %}
+        </div>
+    </div>
 {% endblock %}

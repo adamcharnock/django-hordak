@@ -4,6 +4,7 @@ from django import forms
 from djmoney.settings import CURRENCY_CHOICES
 
 from hordak.models import Account, AccountType
+from hordak.widgets import AccountAutocompleteWidget
 
 
 class AccountForm(forms.ModelForm):
@@ -43,6 +44,18 @@ class AccountForm(forms.ModelForm):
             del self.fields["type"]
             del self.fields["currencies"]
             del self.fields["is_bank_account"]
+
+        for name, field in self.fields.items():
+            if name == "parent":
+                field.widget = AccountAutocompleteWidget(
+                    attrs={"class": "form-control"}, clear_style="icon"
+                )
+            elif isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs["class"] = "form-check-input"
+            elif isinstance(field.widget, (forms.Select, forms.SelectMultiple)):
+                field.widget.attrs["class"] = "form-select"
+            else:
+                field.widget.attrs["class"] = "form-control"
 
     def _check_currencies_json(self):
         """Do some custom validation on the currencies json field

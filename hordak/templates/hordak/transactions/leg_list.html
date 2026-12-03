@@ -1,6 +1,6 @@
 {% extends 'hordak/base.html' %}
 
-{% block page_name %}Transaction Legs{% endblock %}
+{% block page_name %}Transaction legs{% endblock %}
 {% block page_description %}See all legs{% endblock %}
 
 {% block content %}
@@ -11,8 +11,8 @@
                 <th>Leg UUID</th>
                 <th>Type</th>
                 <th>Account</th>
-                <th>Debit</th>
-                <th>Credit</th>
+                <th class="text-end">Debit</th>
+                <th class="text-end">Credit</th>
                 <th>Description</th>
             </tr>
         </thead>
@@ -23,16 +23,17 @@
                 <td><code>{{ leg.uuid }}</code></td>
                 <td>{{ leg.type|title }}</td>
                 <td>{{ leg.account.name }}</td>
-                <td style="text-align: right;">{{ leg.debit }}</td>
-                <td style="text-align: right;">{{ leg.credit }}</td>
+                <td class="text-end">{{ leg.debit }}</td>
+                <td class="text-end">{{ leg.credit }}</td>
                 <td>{{ leg.description }}</td>
-             </tr>
+            </tr>
             {% empty %}
                 <tr>
-                <td colspan="6" class="text-center">No leg exist</td>
+                <td colspan="7" class="text-center">No legs exist</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
 
+    {% include 'hordak/pagination.html' %}
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends 'hordak/base.html' %}
 
-{% block page_name %}Import Bank Statement: Dry Run{% endblock %}
+{% block page_name %}Import bank statement: dry run{% endblock %}
 {% block page_description %}Let's check the data looks ok{% endblock %}
 
 {% block content %}
@@ -8,7 +8,11 @@
         <form action="{% url 'hordak:import_dry_run' transaction_import.uuid %}" method="post">
             {% csrf_token %}
             {% block form_content %}
-            <input type="submit" value="Check the data..." class="btn btn-primary btn-lg pull-right">
+                <p class="text-muted">Run a dry run to check the data before anything is imported.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Check the data</button>
+                    <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
             {% endblock %}
         </form>
     {% else %}
@@ -24,7 +28,10 @@
         <form action="{% url 'hordak:import_execute' transaction_import.uuid %}" method="post">
             {% csrf_token %}
             {% block action_form %}
-            <input type="submit" value="Begin import" class="btn btn-primary btn-lg pull-right">
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Begin import</button>
+                    <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
             {% endblock %}
         </form>
     {% endif %}

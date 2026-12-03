@@ -1,11 +1,11 @@
 {% extends 'hordak/base.html' %}
 {% load hordak %}
 
-{% block page_name %}Reconcile Bank Statements{% endblock %}
+{% block page_name %}Reconcile bank statements{% endblock %}
 {% block page_description %}What did you spend money on?{% endblock %}
 
 {% block content %}
-    <table class="table table-striped">
+    <table class="table table-striped align-middle">
         {% block table_header %}
             <thead>
                 <tr>
@@ -13,6 +13,7 @@
                     <th>Amount</th>
                     <th>Description</th>
                     <th>Account</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
         {% endblock table_header %}
@@ -25,31 +26,28 @@
                         <td>{{ line.description }}</td>
                         <td>
                             {% if line.transaction %}
-                                <td>
-                                    <dl>
+                                <dl class="mb-0">
                                     {% for leg in line.transaction.legs.all %}
                                         {% if leg.account != line.statement_import.bank_account %}
                                             <dt>{{ leg.account.name }}</dt>
-                                            <dd>{{ leg.type_short }} {{ leg.amount }}</dd>
+                                            <dd class="mb-1">{{ leg.type_short }} {{ leg.amount }}</dd>
                                         {% endif %}
                                     {% endfor %}
-                                    </dl>
-                                </td>
-                                <td>
-                                <form action="{% url 'hordak:transactions_unreconcile' line.uuid %}" method="post">
+                                </dl>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if line.transaction %}
+                                <form action="{% url 'hordak:transactions_unreconcile' line.uuid %}" method="post" class="m-0">
                                     {% csrf_token %}
-                                    <input type="submit" value="Unreconcile" class="btn btn-default btn-xs">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Unreconcile</button>
                                 </form>
-                                </td>
                             {% elif line != reconcile_line %}
-                                <td></td>
-                                <td>
-                                <form action="#L{{ line.uuid }}" method="get">
+                                <form action="#L{{ line.uuid }}" method="get" class="m-0">
                                     <input type="hidden" name="reconcile" value="{{ line.uuid }}">
                                     <input type="hidden" name="page" value="{{ page_obj.number }}">
-                                    <input type="submit" value="Reconcile" class="btn btn-primary btn-xs">
+                                    <button type="submit" class="btn btn-primary btn-sm">Reconcile</button>
                                 </form>
-                                </td>
                             {% endif %}
                         </td>
                     </tr>
@@ -57,13 +55,13 @@
                 {% if line == reconcile_line %}
                     {% block reconcile_action_row %}
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5" class="p-3">
                                 {% if leg_formset.non_form_errors %}
-                                    <ul>
+                                    <div class="alert alert-danger" role="alert">
                                         {% for error in leg_formset.non_form_errors %}
-                                        <li class="error">{{ error }}</li>
+                                            <div>{{ error }}</div>
                                         {% endfor %}
-                                    </ul>
+                                    </div>
                                 {% endif %}
 
                                 <form action="" method="post">
@@ -71,25 +69,55 @@
                                     <input type="hidden" name="reconcile" value="{{ line.uuid }}">
                                     <input type="hidden" name="page" value="{{ page_obj.number }}">
                                     {% block reconcile_form_content %}
-                                        <table>
-                                            {% block reconcile_form_content_transaction_form %}
-                                                {{ transaction_form.as_div }}
-                                            {% endblock %}
-                                        </table>
-                                        {{ leg_formset.management_form.as_div }}
-                                        <table class="table table-striped">
-                                            {% for form in leg_formset %}
-                                                {% block leg_formset %}
-                                                    <tr>
-                                                        <td>{{ form.amount.as_div }}</td>
-                                                        <td>{{ form.description.as_div }}</td>
-                                                        <td>{{ form.account.as_div }}</td>
-                                                    </tr>
+                                        <div class="row">
+                                            <div class="col-lg-6">
+                                                {% block reconcile_form_content_transaction_form %}
+                                                    {% include 'hordak/partials/form.html' with form=transaction_form %}
                                                 {% endblock %}
-                                            {% endfor %}
+                                            </div>
+                                        </div>
+                                        {{ leg_formset.management_form }}
+                                        <table class="table table-sm align-top mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Amount</th>
+                                                    <th>Description</th>
+                                                    <th>Account</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for form in leg_formset %}
+                                                    {% block leg_formset %}
+                                                        <tr>
+                                                            <td>
+                                                                {% for hidden_field in form.hidden_fields %}{{ hidden_field }}{% endfor %}
+                                                                <div class="d-flex align-items-center gap-2">{{ form.amount }}</div>
+                                                                {% for error in form.amount.errors %}
+                                                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                                                {% endfor %}
+                                                            </td>
+                                                            <td>
+                                                                {{ form.description }}
+                                                                {% for error in form.description.errors %}
+                                                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                                                {% endfor %}
+                                                            </td>
+                                                            <td>
+                                                                {{ form.account }}
+                                                                {% for error in form.account.errors %}
+                                                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                                                {% endfor %}
+                                                            </td>
+                                                        </tr>
+                                                    {% endblock %}
+                                                {% endfor %}
+                                            </tbody>
                                         </table>
 
-                                        <input type="submit" value="Reconcile" class="btn btn-success pull-right">
+                                        <div class="d-flex flex-wrap gap-2 mt-3">
+                                            <button type="submit" class="btn btn-primary">Reconcile</button>
+                                            <a href="?page={{ page_obj.number }}#L{{ line.uuid }}" class="btn btn-outline-secondary">Cancel</a>
+                                        </div>
                                     {% endblock reconcile_form_content %}
                                 </form>
                             </td>
@@ -98,7 +126,7 @@
                 {% endif %}
             {% empty %}
                 <tr>
-                    <td colspan="4">
+                    <td colspan="5" class="text-center">
                         {% block nothing_to_reconcile %}Nothing to reconcile, you are up to date{% endblock %}
                     </td>
                 </tr>
@@ -107,25 +135,12 @@
     </table>
 
     {% block pagination %}
-        <div class="pagination">
-            <span class="step-links">
-                {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}">previous</a>
-                {% endif %}
-
-                <span class="current">
-                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
-                </span>
-
-                {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}">next</a>
-                {% endif %}
-            </span>
-        </div>
+        {% include 'hordak/pagination.html' %}
     {% endblock %}
 
     {% block actions %}
-        <p><a href="{% url 'hordak:accounts_list' %}">Cancel</a></p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Back to accounts</a>
+        </div>
     {% endblock %}
-
 {% endblock %}

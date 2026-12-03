@@ -7,7 +7,9 @@ from moneyed import Money
 from mptt.forms import TreeNodeChoiceField
 
 from hordak.defaults import CURRENCIES, DECIMAL_PLACES, DEFAULT_CURRENCY, MAX_DIGITS
+from hordak.forms.bootstrap import apply_bootstrap_classes
 from hordak.models import Account, AccountType, Leg, Transaction
+from hordak.widgets import AccountAutocompleteWidget
 
 
 class SimpleTransactionForm(forms.ModelForm):
@@ -47,6 +49,14 @@ class SimpleTransactionForm(forms.ModelForm):
             if code == default_currency or code in currencies
         ]
         self.fields["amount"].initial[1] = default_currency
+
+        for name in ("debit_account", "credit_account"):
+            self.fields[name].widget = AccountAutocompleteWidget(
+                attrs={"class": "form-control"},
+                value_field="uuid",
+                clear_style="icon",
+            )
+        apply_bootstrap_classes(self, skip={"debit_account", "credit_account"})
 
     def save(self, commit=True):
         debit_account = self.cleaned_data.get("debit_account")
@@ -89,6 +99,10 @@ class TransactionForm(forms.ModelForm):
         model = Transaction
         fields = ("description",)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        apply_bootstrap_classes(self)
+
     def save(self, commit=True):
         return super(TransactionForm, self).save(commit)
 
@@ -122,6 +136,7 @@ class LegForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.statement_line = kwargs.pop("statement_line", None)
         super(LegForm, self).__init__(*args, **kwargs)
+        apply_bootstrap_classes(self)
 
     def clean_amount(self):
         amount = self.cleaned_data["amount"]
@@ -204,7 +219,13 @@ class CurrencyTradeForm(forms.Form):
     destination_amount = MoneyField(
         max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES
     )
-    description = forms.CharField(widget=forms.Textarea, required=False)
+    description = forms.CharField(
+        widget=forms.Textarea(attrs={"rows": 3}), required=False
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        apply_bootstrap_classes(self)
 
     def clean(self):
         cleaned_data = super(CurrencyTradeForm, self).clean()

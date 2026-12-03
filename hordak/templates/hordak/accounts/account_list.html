@@ -11,8 +11,7 @@
                 <th>Type</th>
                 <th>Balance</th>
                 <th>Currencies</th>
-                <th></th>
-                <th></th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -24,26 +23,27 @@
                         {{ account.name }}
                     </div>
                 </td>
-                <td>{{ account.get__type_display }}</td>
-                <td>{{ account.balance }}</td>
+                <td>{{ account.get_type_display }}</td>
+                <td>{{ account.get_balance }}</td>
                 <td>{{ account.currencies|join:', ' }}</td>
                 <td>
-                    {% if account.is_leaf_node %}
-                        <a href="{% url 'hordak:accounts_transactions' account.uuid %}" class="btn btn-default btn-xs">Transactions</a>
-                    {% else %}
-                    <a href="{% url 'hordak:accounts_transactions' account.uuid %}" class="btn btn-default btn-xs">Parent</a>
-                    {% endif %}
-                </td>
-                <td>
-                    <a href="{% url 'hordak:accounts_update' account.uuid %}" class="btn btn-default btn-xs">Edit</a>
+                    <div class="d-flex align-items-center gap-4">
+                        {% if account.is_leaf_node %}
+                            <a href="{% url 'hordak:accounts_transactions' account.uuid %}" class="btn btn-primary btn-sm">Transactions</a>
+                        {% else %}
+                            <a href="{% url 'hordak:accounts_transactions' account.uuid %}" class="btn btn-outline-primary btn-sm">Parent</a>
+                        {% endif %}
+                        <a href="{% url 'hordak:accounts_update' account.uuid %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                    </div>
                 </td>
             </tr>
             {% empty %}
                 <tr>
-                <td colspan="6" class="text-center">No accounts exist</td>
+                <td colspan="5" class="text-center">No accounts exist</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
 
+    {% include 'hordak/pagination.html' %}
 {% endblock %}

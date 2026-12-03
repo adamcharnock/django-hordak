@@ -51,6 +51,11 @@ urlpatterns = [
         name="accounts_transactions",
     ),
     path(
+        "accounts/search/autocomplete/",
+        accounts.AccountAutocompleteView.as_view(),
+        name="account_autocomplete",
+    ),
+    path(
         "import/", statement_csv_import.CreateImportView.as_view(), name="import_create"
     ),
     path(
