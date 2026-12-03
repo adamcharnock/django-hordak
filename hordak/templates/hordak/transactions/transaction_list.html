@@ -19,13 +19,12 @@
                 <td valign="top"><code>{{ transaction.uuid }}</code></td>
                 <td valign="top">{{ transaction.date }}</td>
                 <td>
-                        <dl>
+                    <dl>
                         {% for leg in transaction.legs.all %}
                           <dt>{{ leg.type|title }} <strong>{{ leg.account.name }}</strong></dt>
                           <dd style="margin: 5px 0 10px 20px; text-align: right">{{ leg.type_short }} {{ leg.amount }}</dd>
                         {% endfor %}
-                        </dl>
-
+                    </dl>
                 </td>
                 <td valign="top">{{ transaction.description }}</td>
             </tr>
@@ -37,4 +36,5 @@
         </tbody>
     </table>
 
+    {% include 'hordak/pagination.html' %}
 {% endblock %}

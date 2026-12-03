@@ -54,10 +54,12 @@ from typing import List
 
 import babel.numbers
 import requests
+from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction as db_transaction
 from django.utils.translation import get_language, to_locale
 from moneyed import Money
+from moneyed.l10n import format_money
 
 from hordak import defaults
 from hordak.exceptions import (
@@ -192,13 +194,14 @@ def currency_exchange(
 
     # Checks over and done now. Let's create the transaction
     with db_transaction.atomic():
+        locale = to_locale(settings.LANGUAGE_CODE)
         transaction = Transaction.objects.create(
             date=date or datetime.date.today(),
             description=description
             or "Exchange of {} to {}, incurring {} fees".format(
-                source_amount,
-                destination_amount,
-                "no" if fee_amount is None else fee_amount,
+                format_money(source_amount, locale=locale),
+                format_money(destination_amount, locale=locale),
+                "no" if fee_amount is None else format_money(fee_amount, locale=locale),
             ),
         )
 

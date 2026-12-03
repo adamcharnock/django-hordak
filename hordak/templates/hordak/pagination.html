@@ -1,0 +1,39 @@
+{% if page_obj.paginator.num_pages > 1 %}
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+                {% if page_obj.has_previous %}
+                    <a class="page-link" href="?page=1" aria-label="First page">&laquo;</a>
+                {% else %}
+                    <span class="page-link" aria-label="First page" aria-disabled="true">&laquo;</span>
+                {% endif %}
+            </li>
+            <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+                {% if page_obj.has_previous %}
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page">&lsaquo;</a>
+                {% else %}
+                    <span class="page-link" aria-label="Previous page" aria-disabled="true">&lsaquo;</span>
+                {% endif %}
+            </li>
+            <li class="page-item active">
+                <span class="page-link" aria-current="page">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+            <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+                {% if page_obj.has_next %}
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next page">&rsaquo;</a>
+                {% else %}
+                    <span class="page-link" aria-label="Next page" aria-disabled="true">&rsaquo;</span>
+                {% endif %}
+            </li>
+            <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+                {% if page_obj.has_next %}
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last page">&raquo;</a>
+                {% else %}
+                    <span class="page-link" aria-label="Last page" aria-disabled="true">&raquo;</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+{% endif %}

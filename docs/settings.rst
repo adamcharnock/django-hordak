@@ -48,3 +48,10 @@ HORDAK_UUID_DEFAULT
 Default: ``uuid.uuid4`` (callable)
 
 A callable to be used to generate UUID values for database entities.
+
+HORDAK_RECORDS_PER_PAGE
+------------------------
+
+Default: ``50`` (int)
+
+The default no. of records per page.

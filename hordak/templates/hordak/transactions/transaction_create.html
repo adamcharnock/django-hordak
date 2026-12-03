@@ -1,18 +1,24 @@
 {% extends 'hordak/base.html' %}
+{% load static %}
 
-{% block page_name %}Create Transaction{% endblock %}
+{% block page_name %}Create transaction{% endblock %}
 {% block page_description %}Move money between accounts{% endblock %}
 
 {% block content %}
-    <form action="{% url 'hordak:transactions_create' %}" method="post">
-        {% csrf_token %}
-        {% block form_content %}
-            {% include 'hordak/partials/form.html' with form=form %}
-            <p>
-                <input type="submit" value="Create Transaction" class="btn btn-primary btn-lg pull-right">
-                <a href="{% url 'hordak:accounts_list' %}" class="btn btn-lg pull-right">Cancel</a>
-            </p>
-        {% endblock %}
-    </form>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <form action="{% url 'hordak:transactions_create' %}" method="post">
+                {% csrf_token %}
+                {% include 'hordak/partials/transaction_form.html' %}
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Create transaction</button>
+                    <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
 
+{% block extra_js %}
+    <script src="{% static 'js/account_autocomplete.js' %}" defer></script>
 {% endblock %}

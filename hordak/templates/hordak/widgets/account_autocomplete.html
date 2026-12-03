@@ -1,0 +1,38 @@
+<div class="account-autocomplete" data-account-autocomplete data-search-url="{{ widget.search_url }}" data-value-field="{{ widget.value_field }}" data-clear-style="{{ widget.clear_style }}">
+    <input type="hidden" name="{{ widget.name }}" value="{{ widget.value|default_if_none:'' }}" data-account-value>
+    <div class="position-relative">
+        <input
+            type="text"
+            class="{{ widget.attrs.class|default:'form-control' }}{% if widget.clear_style == 'icon' %} pe-5{% endif %}"
+            id="{{ widget.attrs.id }}"
+            value="{{ widget.selected_label }}"
+            placeholder="Search by account name or code"
+            inputmode="search"
+            autocomplete="off"
+            {% if widget.attrs.required %}required aria-required="true"{% endif %}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="{{ widget.attrs.id }}_results"
+            data-account-query
+        >
+        {% if widget.clear_style == "icon" %}
+            <button
+                type="button"
+                class="btn-close position-absolute top-50 end-0 translate-middle-y me-2{% if not widget.value %} d-none{% endif %}"
+                aria-label="Clear account selection"
+                data-account-clear
+            ></button>
+        {% endif %}
+        <div
+            id="{{ widget.attrs.id }}_results"
+            class="list-group position-absolute top-100 start-0 w-100 shadow d-none"
+            style="z-index: 1020;"
+            role="listbox"
+            data-account-results
+        ></div>
+    </div>
+    <div class="form-text" aria-live="polite" data-account-status>
+        Type at least two characters to find an account.
+    </div>
+</div>

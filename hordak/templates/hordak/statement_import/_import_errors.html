@@ -1,30 +1,30 @@
 {% if result.base_errors %}
-    <h4>Import errors</h4>
-    <ul>
+    <h2 class="h5">Import errors</h2>
+    <div class="alert alert-danger" role="alert">
         {% for error in result.base_errors %}
-            <li><i class="fa fa-exclamation-triangle text-danger"></i> {{ error }}</li>
+            <div>{{ error }}</div>
         {% endfor %}
-    </ul>
+    </div>
 {% endif %}
 
 {% if result.row_errors %}
-    <h4>Row errors</h4>
+    <h2 class="h5">Row errors</h2>
     <table class="table table-striped">
         <thead>
-        <tr>
-            <th>Row</th>
-            <th>Error</th>
-        </tr>
+            <tr>
+                <th>Row</th>
+                <th>Error</th>
+            </tr>
         </thead>
         <tbody>
-        {% for row_num, errors in result.row_errors %}
-            {% for error in errors %}
-                <tr>
-                    <td>{% if forloop.first %}Row {{ row_num }}{% endif %}</td>
-                    <td><i class="fa fa-exclamation-triangle text-danger"></i> {{ error.error }}</td>
-                </tr>
+            {% for row_num, errors in result.row_errors %}
+                {% for error in errors %}
+                    <tr>
+                        <td>{% if forloop.first %}Row {{ row_num }}{% endif %}</td>
+                        <td class="text-danger">{{ error.error }}</td>
+                    </tr>
+                {% endfor %}
             {% endfor %}
-        {% endfor %}
         </tbody>
     </table>
 {% endif %}

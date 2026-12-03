@@ -1,0 +1,34 @@
+{% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% for hidden_field in form.hidden_fields %}
+    {{ hidden_field }}
+{% endfor %}
+
+{% for field in form.visible_fields %}
+    {% if field.name == "is_bank_account" %}
+        <div class="form-check mb-3">
+            {{ field }}
+            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        </div>
+    {% else %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.name == "parent" %}
+                <div class="form-text">Choose a result to set the parent. Leave blank for a top-level account.</div>
+            {% endif %}
+        </div>
+    {% endif %}
+    {% if field.help_text %}
+        <div class="form-text mb-2">{{ field.help_text }}</div>
+    {% endif %}
+    {% for error in field.errors %}
+        <div class="invalid-feedback d-block mb-2">{{ error }}</div>
+    {% endfor %}
+{% endfor %}

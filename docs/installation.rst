@@ -27,6 +27,25 @@ own custom database migration in order to update your schema
 (perhaps by using Django's ``MIGRATION_MODULES`` setting). It is
 therefore best to be sure of these values now.
 
+Using PostgreSQL with Docker
+----------------------------
+
+The repository includes a Docker Compose PostgreSQL service for local development.
+Start it from the project root::
+
+    docker compose up -d postgres
+
+The database is available on ``127.0.0.1:5432``. The example project's default
+database settings connect to it without additional configuration. Data is kept
+in the ``postgres_data`` Docker volume when the container is stopped or recreated.
+This service uses trust authentication and is intended for local development only.
+
+To stop the database without removing its data::
+
+    docker compose stop postgres
+
+Once the database is running, continue with the migration instructions below.
+
 Once ready, run the migrations::
 
     ./manage.py migrate

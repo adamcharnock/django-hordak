@@ -2,9 +2,9 @@
 
 {% block page_name %}
     {% if result %}
-        Import Bank Statement: Done
+        Import bank statement: done
     {% else %}
-        Import Bank Statement: Start Import
+        Import bank statement: start import
     {% endif %}
 {% endblock %}
 
@@ -13,7 +13,10 @@
         <form action="{% url 'hordak:import_execute' transaction_import.uuid %}" method="post">
             {% csrf_token %}
             {% block form_content %}
-                <input type="submit" value="Begin import" class="btn btn-primary btn-lg pull-right">
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Begin import</button>
+                    <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
             {% endblock %}
         </form>
 
@@ -28,7 +31,10 @@
         {% endblock %}
 
         {% block actions %}
-        <a href="{% url 'hordak:transactions_reconcile' %}" class="btn btn-primary btn-lg pull-right">Reconcile Transactions</a>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a href="{% url 'hordak:transactions_reconcile' %}" class="btn btn-primary">Reconcile transactions</a>
+                <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Back to accounts</a>
+            </div>
         {% endblock %}
 
     {% endif %}

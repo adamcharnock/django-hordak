@@ -54,6 +54,8 @@ DEBIT = "debit"
 #: Credit
 CREDIT = "credit"
 
+_CODE_NOT_LOADED = object()
+
 
 def json_default():
     return {}
@@ -221,7 +223,7 @@ class Account(MPTTModel):
 
     def __init__(self, *args, **kwargs):
         super(Account, self).__init__(*args, **kwargs)
-        self._initial_code = self.code
+        self._initial_code = self.__dict__.get("code", _CODE_NOT_LOADED)
 
     def save(self, *args, **kwargs):
         is_creating = not bool(self.pk)
@@ -260,11 +262,16 @@ class Account(MPTTModel):
 
         # If we've just create this account or if the code has changed then we're
         # going to need to reload from the DB (full_code is set by trigger)
-        if is_creating or self._initial_code != self.code:
+        if (
+            is_creating
+            or self._initial_code is _CODE_NOT_LOADED
+            or self._initial_code != self.code
+        ):
             do_refresh = True
 
         if do_refresh:
             self.refresh_from_db()
+            self._initial_code = self.code
 
     @classmethod
     def validate_accounting_equation(cls):

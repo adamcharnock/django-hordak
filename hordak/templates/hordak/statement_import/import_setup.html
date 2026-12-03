@@ -1,43 +1,63 @@
 {% extends 'hordak/base.html' %}
 
-{% block page_name %}Import Bank Statement: Setup{% endblock %}
+{% block page_name %}Import bank statement: setup{% endblock %}
 {% block page_description %}Select which fields we should import{% endblock %}
 
 {% block content %}
-    <form action="{% url 'hordak:import_setup' transaction_import.uuid %}" method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <form action="{% url 'hordak:import_setup' transaction_import.uuid %}" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
 
-        {% block form_content %}
-            {% include 'hordak/partials/form.html' with form=form %}
-            {{ formset.management_form }}
-            {% for f in formset %}
-                <div class="row">
-                    <div class="col-xs-6">
-                        <h4>
-                            {% if f.instance.column_heading %}
-                                Column: {{ f.instance.column_heading }}
-                            {% else %}
-                                Column {{ f.instance.column_number }}
-                            {% endif %}
-                                <h5>
-                                    {% if f.instance.example %}
-                                        Example data: <strong>{{ f.instance.example }}</strong>
-                                    {% else %}
-                                        <em>No data in column</em>
-                                    {% endif %}
-                                </h5>
+                {% block form_content %}
+                    {% include 'hordak/partials/form.html' with form=form %}
+                    {{ formset.management_form }}
 
-                        </h4>
-                    </div>
-                    <div class="col-xs-6">
-                        {% include 'hordak/partials/form.html' with form=f %}
-                    </div>
-                </div>
-            {% endfor %}
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Column</th>
+                                <th>Example data</th>
+                                <th>Import as</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in formset %}
+                                <tr>
+                                    <td>
+                                        {% if f.instance.column_heading %}
+                                            {{ f.instance.column_heading }}
+                                        {% else %}
+                                            Column {{ f.instance.column_number }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if f.instance.example %}
+                                            <code>{{ f.instance.example }}</code>
+                                        {% else %}
+                                            <em class="text-muted">No data in column</em>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for hidden_field in f.hidden_fields %}{{ hidden_field }}{% endfor %}
+                                        {{ f.to_field }}
+                                        {% for error in f.to_field.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
 
-            {% block actions %}
-                <input type="submit" class="btn btn-primary btn-lg pull-right" value="Continue...">
-            {% endblock %}
-        {% endblock %}
-    </form>
+                    {% block actions %}
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Continue</button>
+                            <a href="{% url 'hordak:accounts_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    {% endblock %}
+                {% endblock %}
+            </form>
+        </div>
+    </div>
 {% endblock %}

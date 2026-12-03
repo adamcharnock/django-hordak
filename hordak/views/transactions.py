@@ -7,6 +7,7 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DeleteView, ListView
 
+from hordak.defaults import RECORDS_PER_PAGE
 from hordak.forms import LegFormSet, SimpleTransactionForm, TransactionForm
 from hordak.forms.transactions import CurrencyTradeForm
 from hordak.models import Leg, StatementLine, Transaction
@@ -51,6 +52,7 @@ class TransactionsListView(LoginRequiredMixin, ListView):
     template_name = "hordak/transactions/transaction_list.html"
     context_object_name = "transactions"
     ordering = ["-date", "-pk"]
+    paginate_by = RECORDS_PER_PAGE
 
 
 class LegsListView(LoginRequiredMixin, ListView):
@@ -60,6 +62,7 @@ class LegsListView(LoginRequiredMixin, ListView):
     template_name = "hordak/transactions/leg_list.html"
     context_object_name = "legs"
     ordering = ["-transaction__date", "-transaction__pk", "-pk"]
+    paginate_by = RECORDS_PER_PAGE
 
 
 class TransactionDeleteView(LoginRequiredMixin, DeleteView):
@@ -90,7 +93,7 @@ class TransactionsReconcileView(LoginRequiredMixin, ListView):
 
     template_name = "hordak/transactions/reconcile.html"
     model = StatementLine
-    paginate_by = 50
+    paginate_by = RECORDS_PER_PAGE
     context_object_name = "statement_lines"
     ordering = ["-date", "-pk"]
     success_url = reverse_lazy("hordak:accounts_list")
