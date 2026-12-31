@@ -1,7 +1,8 @@
 2.0.1 (unreleased)
 ==================
 
-- Nothing changed yet.
+* Fix ``FixerBackend``, which failed because ``api.fixer.io`` no longer returns rates without a key.
+  It now uses a keyless endpoint with the same format.
 
 
 2.0.0 (2024-11-29)

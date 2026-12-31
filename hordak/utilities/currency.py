@@ -312,7 +312,12 @@ class BaseBackend(object):
 
 
 class FixerBackend(BaseBackend):
-    """Use fixer.io for currency conversions"""
+    """Use European Central Bank reference rates for currency conversions
+
+    The rates come from a keyless endpoint hosted by AllRatesToday, which uses
+    the response format of the original fixer.io API. BGN, HRK and RUB are no
+    longer in the ECB table, so they are only available for older dates.
+    """
 
     supported_currencies = [
         "AUD",
@@ -352,7 +357,7 @@ class FixerBackend(BaseBackend):
     def _get_rate(self, currency, date_):
         self.ensure_supported(currency)
         response = requests.get(
-            "https://api.fixer.io/{date}?base={base}".format(
+            "https://allratestoday.com/api/compat/exchangerate-host/{date}?base={base}".format(
                 base=defaults.INTERNAL_CURRENCY, date=date_.strftime("%Y-%m-%d")
             )
         )
