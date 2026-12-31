@@ -92,7 +92,7 @@ class FixerBackendTestCase(CacheTestCase):
     def test_get_rate(self):
         with requests_mock.mock() as m:
             m.get(
-                "https://api.fixer.io/2000-05-15?base=EUR",
+                "https://allratestoday.com/api/compat/exchangerate-host/2000-05-15?base=EUR",
                 json={
                     "base": "EUR",
                     "date": "2000-05-15",
@@ -112,7 +112,7 @@ class FixerBackendTestCase(CacheTestCase):
         """
         with requests_mock.mock() as m:
             m.get(
-                "https://api.fixer.io/2100-05-15?base=EUR",
+                "https://allratestoday.com/api/compat/exchangerate-host/2100-05-15?base=EUR",
                 json={
                     "base": "EUR",
                     "date": "2000-05-15",
